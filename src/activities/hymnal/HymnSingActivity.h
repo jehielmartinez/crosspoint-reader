@@ -38,6 +38,7 @@ class HymnSingActivity final : public Activity {
   int wrapSection(int font, int width, const hymnal::Section& section, std::vector<Line>* out) const;
   void layout();
   int shownSection() const;
+  int chorusForPosition() const;
   bool atEnd() const { return pos >= static_cast<int>(hymn.order.size()); }
   void goNext();
   void goPrevious();
@@ -51,7 +52,8 @@ class HymnSingActivity final : public Activity {
   int number;
   int nextNumber = 0;
   char nextTitle[96] = {};
-  int chorusIndex = -1;
+  bool hasChorus = false;
+  int overlayChorus = -1;  // section shown while chorusOverlay is on
   int stanzaCount = 0;
   int pos = 0;  // index into hymn.order; order.size() is the end card
   bool chorusOverlay = false;

@@ -60,10 +60,10 @@ bool HymnSingActivity::open(const int hymnNumber) {
   number = hymnNumber;
   pos = 0;
   chorusOverlay = false;
-  chorusIndex = -1;
+  hasChorus = false;
   stanzaCount = 0;
   for (size_t i = 0; i < hymn.sections.size(); i++) {
-    if (hymn.sections[i].chorus && chorusIndex < 0) chorusIndex = static_cast<int>(i);
+    if (hymn.sections[i].chorus) hasChorus = true;
     if (!hymn.sections[i].chorus) stanzaCount++;
   }
 
@@ -163,14 +163,27 @@ void HymnSingActivity::layout() {
   }
 }
 
-int HymnSingActivity::shownSection() const { return chorusOverlay ? chorusIndex : hymn.order[pos]; }
+int HymnSingActivity::shownSection() const { return chorusOverlay ? overlayChorus : hymn.order[pos]; }
+
+// Hymns can have a different chorus per stanza: use the next chorus in
+// singing order, or the last one already passed.
+int HymnSingActivity::chorusForPosition() const {
+  const int count = static_cast<int>(hymn.order.size());
+  for (int i = pos; i < count; i++) {
+    if (hymn.sections[hymn.order[i]].chorus) return hymn.order[i];
+  }
+  for (int i = std::min(pos, count) - 1; i >= 0; i--) {
+    if (hymn.sections[hymn.order[i]].chorus) return hymn.order[i];
+  }
+  return -1;
+}
 
 void HymnSingActivity::goNext() {
   if (chorusOverlay) {
     // Leaving the chorus moves on; skip a printed chorus that was just sung.
     chorusOverlay = false;
     pos++;
-    if (!atEnd() && hymn.order[pos] == chorusIndex) pos++;
+    if (!atEnd() && hymn.order[pos] == overlayChorus) pos++;
   } else if (!atEnd()) {
     pos++;
   } else {
@@ -209,8 +222,12 @@ void HymnSingActivity::loop() {
         }
         if (opened) requestUpdate();
       }
-    } else if (chorusIndex >= 0 && (chorusOverlay || hymn.order[pos] != chorusIndex)) {
-      chorusOverlay = !chorusOverlay;
+    } else if (chorusOverlay) {
+      chorusOverlay = false;
+      requestUpdate();
+    } else if (hasChorus && !hymn.sections[hymn.order[pos]].chorus) {
+      overlayChorus = chorusForPosition();
+      chorusOverlay = overlayChorus >= 0;
       requestUpdate();
     }
     return;
@@ -323,7 +340,7 @@ void HymnSingActivity::render(RenderLock&&) {
   const char* confirmLabel = "";
   if (loaded && atEnd() && nextNumber > 0) {
     confirmLabel = tr(STR_HYMN_NEXT);
-  } else if (loaded && !atEnd() && chorusIndex >= 0) {
+  } else if (loaded && !atEnd() && hasChorus) {
     confirmLabel = tr(STR_CHORUS);
   }
   const auto labels = mappedInput.mapLabels(tr(STR_BACK), confirmLabel, loaded && (pos > 0 || chorusOverlay) ? "<" : "",
