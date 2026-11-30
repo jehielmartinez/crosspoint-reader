@@ -12,7 +12,7 @@
 #include "fontIds.h"
 
 namespace {
-constexpr int DIGIT_FONT = NOTOSERIF_18_FONT_ID;
+constexpr int DIGIT_FONT = NOTOSANS_18_FONT_ID;
 constexpr int DIGIT_PAD = 10;
 constexpr int DIGIT_GAP = 12;
 }  // namespace

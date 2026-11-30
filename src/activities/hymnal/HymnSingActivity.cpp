@@ -18,7 +18,7 @@ namespace {
 constexpr float LYRIC_LINE_SPACING = 1.25f;
 // Largest first: the first size at which every section fits wins. 16pt cap:
 // 18pt filled the screen even for short hymns.
-constexpr int LYRIC_FONTS[] = {NOTOSERIF_16_FONT_ID, NOTOSERIF_14_FONT_ID, NOTOSERIF_12_FONT_ID};
+constexpr int LYRIC_FONTS[] = {NOTOSANS_16_FONT_ID, NOTOSANS_14_FONT_ID, NOTOSANS_12_FONT_ID};
 constexpr int CHIP_PAD_X = 6;
 constexpr int CHIP_GAP = 4;
 constexpr int HEADER_ROW_GAP = 6;
