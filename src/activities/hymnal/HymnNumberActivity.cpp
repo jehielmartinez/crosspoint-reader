@@ -2,9 +2,12 @@
 
 #include <GfxRenderer.h>
 #include <I18n.h>
+#include <Logging.h>
+#include <Memory.h>
 
 #include <cstdio>
 
+#include "HymnSingActivity.h"
 #include "components/UITheme.h"
 #include "fontIds.h"
 
@@ -16,12 +19,29 @@ constexpr int DIGIT_GAP = 12;
 
 void HymnNumberActivity::onEnter() {
   Activity::onEnter();
-  const int start = index.has(initialNumber) ? initialNumber : index.firstNumber();
-  digits[0] = (start / 100) % 10;
-  digits[1] = (start / 10) % 10;
-  digits[2] = start % 10;
-  refreshPreview();
+  setNumber(index.has(initialNumber) ? initialNumber : index.firstNumber());
   requestUpdate();
+}
+
+void HymnNumberActivity::setNumber(const int number) {
+  digits[0] = (number / 100) % 10;
+  digits[1] = (number / 10) % 10;
+  digits[2] = number % 10;
+  refreshPreview();
+}
+
+// Opened from here so Back from the hymn returns to this screen, showing the
+// last hymn sung (the end card can move on to the next one).
+void HymnNumberActivity::openHymn() {
+  auto sing = makeUniqueNoThrow<HymnSingActivity>(renderer, mappedInput, value());
+  if (!sing) {
+    LOG_ERR("HYMN", "OOM: sing view");
+    return;
+  }
+  startActivityForResult(std::move(sing), [this](const ActivityResult&) {
+    const int last = hymnal::loadLastHymn();
+    if (index.has(last)) setNumber(last);
+  });
 }
 
 void HymnNumberActivity::refreshPreview() { index.readTitle(value(), preview, sizeof(preview)); }
@@ -36,10 +56,7 @@ void HymnNumberActivity::loop() {
     return;
   }
   if (mappedInput.wasReleased(Button::Confirm)) {
-    if (index.has(value())) {
-      setResult(IntervalResult{static_cast<uint32_t>(value())});
-      finish();
-    }
+    if (index.has(value())) openHymn();
     return;
   }
 
@@ -48,10 +65,10 @@ void HymnNumberActivity::loop() {
     cursor = (cursor + DIGITS - 1) % DIGITS;
   } else if (mappedInput.wasPressed(Button::Right)) {
     cursor = (cursor + 1) % DIGITS;
-  } else if (mappedInput.wasPressed(Button::Up)) {
-    step = 1;
-  } else if (mappedInput.wasPressed(Button::Down)) {
+  } else if (mappedInput.wasPressed(Button::Up)) {  // left side key
     step = -1;
+  } else if (mappedInput.wasPressed(Button::Down)) {  // right side key
+    step = 1;
   } else {
     return;
   }
@@ -97,6 +114,6 @@ void HymnNumberActivity::render(RenderLock&&) {
 
   const auto labels = mappedInput.mapLabels(tr(STR_BACK), preview[0] ? tr(STR_SELECT) : "", "<", ">");
   GUI.drawButtonHints(renderer, labels.btn1, labels.btn2, labels.btn3, labels.btn4);
-  GUI.drawSideButtonHints(renderer, "+", "-");
+  GUI.drawSideButtonHints(renderer, "-", "+");
   renderer.displayBuffer();
 }

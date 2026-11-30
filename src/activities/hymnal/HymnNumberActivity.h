@@ -4,7 +4,7 @@
 #include "activities/Activity.h"
 
 // Three-digit hymn number entry with a live title preview. Left/Right pick a
-// digit, Up/Down (side buttons) change it, Confirm returns IntervalResult.
+// digit, the side keys change it (left -, right +), Confirm opens the hymn.
 class HymnNumberActivity final : public Activity {
  public:
   explicit HymnNumberActivity(GfxRenderer& renderer, MappedInputManager& mappedInput, const hymnal::Index& index,
@@ -20,6 +20,8 @@ class HymnNumberActivity final : public Activity {
 
   int value() const { return digits[0] * 100 + digits[1] * 10 + digits[2]; }
   void refreshPreview();
+  void setNumber(int number);
+  void openHymn();
 
   const hymnal::Index& index;
   const int initialNumber;

@@ -521,7 +521,7 @@ STR_SPACING_150_PERCENT: "150%"
 STR_SPACING_175_PERCENT: "175%"
 STR_SPACING_200_PERCENT: "200%"
 
-STR_HYMNAL: "Hymnal"
+STR_HYMNAL: "Himnario"
 STR_CHORUS: "Chorus"
 STR_HYMN_END: "End"
 STR_HYMNAL_NO_DATA: "Copy the himnario folder to the SD card"

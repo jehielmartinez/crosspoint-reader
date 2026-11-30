@@ -99,8 +99,9 @@ void HymnalActivity::openNumberEntry() {
     LOG_ERR("HYMN", "OOM: number entry");
     return;
   }
-  startActivityForResult(std::move(entry), [this](const ActivityResult& result) {
-    if (!result.isCancelled) openHymn(static_cast<int>(std::get<IntervalResult>(result.data).value));
+  startActivityForResult(std::move(entry), [this](const ActivityResult&) {
+    RenderLock lock(*this);  // rowItems point at lastLabel
+    refreshLast();
   });
 }
 
